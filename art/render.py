@@ -1,4 +1,4 @@
-"""Build the NIGHT SHIFT pixel scene. Install Pillow, then run this file with Python."""
+"""Build the pixel-art night metro. Install Pillow, then run this file with Python."""
 from pathlib import Path
 from random import Random
 from PIL import Image, ImageDraw
@@ -8,7 +8,7 @@ SCALE = 2
 FRAMES = 96
 OUTPUT = Path(__file__).resolve().parents[1] / "assets"
 
-# All sprites, including the sign lettering, live on this grid.
+# Indexed palette shared by the background and moving sprites.
 COLORS = """
 090f20 10152b 151b34 19203d 202846 293657 354161 405270
 362e50 493451 674262 9c5b71 d58180 f9a887 ffd4a2 fff1d0
@@ -18,25 +18,6 @@ COLORS = """
 1b4054 235977 367b91 41a3ac 64ced1 9be9db d7f9dc 24223b
 """.split()
 PALETTE = bytes.fromhex("".join(COLORS)).ljust(768, b"\0")
-GLYPHS = {
-    "N": ["10001","11001","11001","10101","10011","10011","10001"],
-    "I": ["111","010","010","010","010","010","111"],
-    "G": ["01111","11000","10000","10111","10001","11001","01111"],
-    "H": ["10001","10001","10001","11111","10001","10001","10001"],
-    "T": ["11111","00100","00100","00100","00100","00100","00100"],
-    "S": ["01111","11000","10000","01110","00001","00011","11110"],
-    "F": ["11111","10000","10000","11110","10000","10000","10000"],
-}
-def lettering(d, word, x, y, size, color):
-    for char in word:
-        rows = GLYPHS[char]
-        for row, bits in enumerate(rows):
-            for col, bit in enumerate(bits):
-                if bit == "1":
-                    px, py = x + col*size, y + row*size
-                    d.rectangle((px, py, px+size-1, py+size-1), fill=color)
-        x += (len(rows[0])+1)*size
-
 def facade(d, x, roof, w, bottom, style, rng):
     """A tower with lit rooms, stepped parapet and mechanical rooftop."""
     face, shade, trim, lights = style
@@ -58,25 +39,6 @@ def cable(d, a, b, sag, color):
         t=(x-a[0])/(b[0]-a[0])
         pts.append((x,round(a[1]*(1-t)+b[1]*t+4*sag*t*(1-t))))
     d.line(pts, fill=color)
-
-def billboard(d):
-    # A roof-mounted lightbox, with an offset housing and independent tube lettering.
-    for x in (22, 133):
-        d.rectangle((x,111,x+3,140),fill=0)
-        d.line((x,136,x+13,112),fill=25)
-    d.polygon([(10,27),(149,27),(155,33),(155,109),(149,115),(10,115),(6,111),(6,31)],fill=0)
-    d.line([(8,33),(13,28),(148,28),(152,32)],fill=26)
-    d.line([(152,34),(152,109),(148,112),(11,112)],fill=18)
-    for y in range(34,109,3):
-        d.line((11,y,148,y),fill=1)
-    for label,y in (("NIGHT",37),("SHIFT",73)):
-        lettering(d,label,19,y+2,4,34)
-        lettering(d,label,18,y+1,4,36)
-        lettering(d,label,17,y,4,31)
-    for x in range(132,146,4):
-        d.line((x,103,x+2,101), fill=35)
-    for x,y in ((10,32),(149,32),(10,108),(149,108)):
-        d.point((x,y),fill=27)
 
 def street(d, rng):
     d.rectangle((0,162,WIDTH,HEIGHT),fill=1)
@@ -155,7 +117,6 @@ def background():
     for y in range(49,114,8): d.line((449,y,466,y),fill=20)
     d.rectangle((391,83,398,111),fill=33)
     for y in (86,93,100):d.line([(393,y),(396,y),(396,y+3),(393,y+3)],fill=37)
-    billboard(d)
     cable(d,(0,11),(202,-6),13,0);cable(d,(0,13),(202,-6),14,1)
     cable(d,(296,-7),(479,6),10,1)
     for x in range(0,WIDTH,17):
@@ -205,8 +166,6 @@ def render(base, step, drops):
     viaduct(d)
     for a,b in drops:
         px=(a-step*5)%WIDTH;py=(b+step*7)%168
-        # Rain is deliberately sparse across the billboard lettering.
-        if 7<=px<=154 and 25<=py<=114:continue
         d.line((px,py,px-1,py+2),fill=25 if py<90 else 19)
     for x,y,phase in [(178,192,0),(392,198,3),(274,185,5)]:
         age=(step+phase*4)%24
