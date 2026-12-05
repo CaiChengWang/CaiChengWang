@@ -1,19 +1,17 @@
+## 关于我
+
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="./assets/platform.gif">
-  <img src="./assets/platform.png" width="100%" alt="雨夜的像素城市。列车经过亮着暖灯的站台，街角的售货机倒映在水面上。">
+  <img src="./assets/platform.png" align="right" width="34%" alt="雨夜的像素城市。列车经过亮着暖灯的站台，街角的售货机倒映在水面上。">
 </picture>
-
-<p align="center">
-  <a href="#关于我">关于我</a>　·　<a href="#项目与作品">项目与作品</a>　·　<a href="#工具箱">工具箱</a>　·　<a href="#联系">联系</a>
-</p>
-
-## 关于我
 
 **你好，我是［称呼］。**  
 ［用一两句话介绍自己，以及平时喜欢做什么。］
 
 > **最近在做**　［手头的一件事］  
 > **正在探索**　［想弄明白的一个问题］
+
+<p><a href="#项目与作品">项目与作品</a>　·　<a href="#工具箱">工具箱</a>　·　<a href="#联系">联系</a></p>
 
 ## 项目与作品
 
