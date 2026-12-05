@@ -179,8 +179,8 @@ def main():
     base=background();rng=Random(406)
     drops=[(rng.randrange(WIDTH),rng.randrange(168)) for _ in range(44)]
     frames=[render(base,i,drops) for i in range(FRAMES)]
-    frames[0].save(OUTPUT/"night-shift.png",optimize=True)
-    frames[0].save(OUTPUT/"night-shift.gif",save_all=True,append_images=frames[1:],
+    frames[0].save(OUTPUT/"metro.png",optimize=True)
+    frames[0].save(OUTPUT/"metro.gif",save_all=True,append_images=frames[1:],
                    duration=100,loop=0,disposal=1,optimize=True)
 
 if __name__=="__main__":
