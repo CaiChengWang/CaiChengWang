@@ -74,6 +74,43 @@ def street(d, rng):
     d.line([(305,201),(388,182),(479,174)],fill=26)
     d.line([(305,202),(388,183),(479,175)],fill=0)
 
+def station_details(d):
+    """Connect the left skyline with a glass footbridge and an elevated station."""
+    # Backlit panes pick up the cyan of the adjacent towers.
+    d.polygon([(40,89),(77,83),(96,83),(96,89),(78,89),(40,96)],fill=17)
+    d.line([(40,88),(77,82),(96,82)],fill=21)
+    for x in range(42,95,4):
+        y=84+max(0,76-x)//6
+        d.line((x,y,x,y+3),fill=20 if x%3 else 22)
+    d.line([(40,96),(78,89),(96,89)], fill=24)
+    # Low platform canopy. Clear space between its columns frames the moving train.
+    d.polygon([(4,127),(16,121),(79,121),(85,126),(85,128),(4,129)],fill=24)
+    d.line([(5,126),(17,120),(78,120)],fill=26)
+    for x in (12,38,66):
+        d.line((x,128,x,143),fill=26)
+        d.line((x+1,128,x+1,143),fill=16)
+        d.line((x+3,127,x+13,127),fill=14)
+    d.rectangle((117,81,120,94),fill=33)
+    d.line((118,83,118,91),fill=36)
+    d.line((121,81,123,81),fill=25)
+
+def vending_machine(d):
+    """A lit drink machine and its broken reflection outside the kiosk."""
+    d.rectangle((93,178,105,195),fill=0)
+    d.rectangle((91,170,102,190),fill=34)
+    d.rectangle((92,171,100,173),fill=38)
+    d.rectangle((92,174,98,182),fill=16)
+    for y in (175,179):
+        for x,color in ((93,23),(95,13),(97,37)):
+            d.line((x,y,x,y+1),fill=color)
+        d.line((93,y+2,97,y+2),fill=25)
+    d.point((100,177),fill=45)
+    d.rectangle((93,185,98,187),fill=1)
+    for x,y,n,c in [(93,192,6,34),(98,195,4,33),(91,198,7,33),(95,201,3,8)]:
+        d.line((x,y,x+n,y),fill=c)
+
+
+
 def background():
     rng=Random(89)
     im=Image.new("P",(WIDTH,HEIGHT),0)
@@ -122,7 +159,9 @@ def background():
     for x in range(0,WIDTH,17):
         d.rectangle((x,146,x+11,166),fill=0)
         d.line((x+1,148,x+1,165),fill=24)
+    station_details(d)
     street(d,rng)
+    vending_machine(d)
     return im
 
 def viaduct(d):
@@ -144,19 +183,23 @@ def train(d, front):
         end=front-car*(length+2)
         start=end-length
         if end<0 or start>=WIDTH: continue
-        points=[(start,142),(start,134),(start+3,130),(end-7,130),(end,136),(end,142)]
+        nose=7 if car==0 else 2
+        points=[(start,142),(start,134),(start+3,130),(end-nose,130),(end,136),(end,142)]
         d.polygon(points,fill=34)
-        d.line((start+3,130,end-7,130),fill=29)
+        d.line((start+3,130,end-nose,130),fill=29)
         d.rectangle((start+2,134,end-6,137),fill=17)
         for x in range(start+4,end-9,6):
             d.rectangle((x,133,x+3,136),fill=23 if (x-start)%3 else 44)
             d.point((x+2,136),fill=20)
+        for door in (start+10,start+30):
+            d.line((door,137,door,141),fill=33)
         d.line((start+2,138,end-2,138),fill=37)
         d.rectangle((start+2,141,end-1,143),fill=24)
         for x in (start+5,end-9):d.rectangle((x,143,x+4,144),fill=0)
         if car==0:
             d.line([(end-7,131),(end-3,134),(end-2,135)],fill=44)
             d.line((end-2,138,end,138),fill=31)
+            d.line((end+1,139,end+4,139),fill=27)
 
 def render(base, step, drops):
     im=base.copy();d=ImageDraw.Draw(im)
@@ -174,13 +217,87 @@ def render(base, step, drops):
             d.line((x-w,y,x+w,y),fill=19 if age<6 else 17)
     return im.resize((WIDTH*SCALE,HEIGHT*SCALE),Image.Resampling.NEAREST)
 
+def project_covers():
+    """Companion pixel scenes for the two editable portfolio slots."""
+    for name,draw_scene in (("workbench",computer_desk),("sound-desk",synth_desk)):
+        image=Image.new("P",(192,64),1)
+        image.putpalette(PALETTE)
+        d=ImageDraw.Draw(image)
+        for y in range(0,46,9):
+            d.line((0,y,191,y),fill=2)
+        d.rectangle((0,46,191,63),fill=24)
+        d.line((0,46,191,46),fill=26)
+        for x in range(-16,230,32):
+            d.line((x,63,x+12,47),fill=3)
+        draw_scene(d)
+        image.resize((576,192),Image.Resampling.NEAREST).save(OUTPUT/(name+".png"),optimize=True)
+
+def computer_desk(d):
+    # Terminal, keyboard, desk lamp and books against a shelf-lined wall.
+    d.rectangle((7,10,35,12),fill=25)
+    for x,h,c in ((9,6,19),(14,9,34),(19,7,26),(25,5,20)):
+        d.rectangle((x,9-h,x+2,9),fill=c)
+    d.polygon([(52,12),(56,8),(103,8),(109,13),(109,44),(52,44)],fill=26)
+    d.rectangle((54,12,101,39),fill=29)
+    d.rectangle((57,15,98,35),fill=17)
+    d.rectangle((59,16,96,33),fill=16)
+    d.line([(62,20),(65,22),(62,24)],fill=45)
+    d.line((68,24,74,24),fill=22)
+    d.line((62,28,86,28),fill=19)
+    d.line((88,28,91,28),fill=22)
+    d.rectangle((68,45,93,47),fill=26)
+    d.polygon([(56,49),(98,49),(104,55),(49,55)],fill=28)
+    for y in (50,52):
+        for x in range(56,98,4):d.line((x,y,x+1,y),fill=25)
+    d.line((60,54,82,54),fill=26)
+    d.line([(121,48),(128,48),(131,45),(126,43),(121,44),(121,48)],fill=28)
+    d.line([(127,42),(130,39),(122,37),(113,37)],fill=26)
+    d.line([(157,46),(157,39),(144,27),(151,17)],fill=27,width=2)
+    d.polygon([(148,16),(155,16),(161,22),(145,22)],fill=20)
+    d.line((146,23,159,23),fill=14)
+    d.rectangle((151,45,164,47),fill=19)
+    d.rectangle((13,42,34,45),fill=33)
+    d.rectangle((16,39,36,41),fill=20)
+
+def synth_desk(d):
+    # A small analogue synth, its sequencer, and a pair of monitor speakers.
+    d.rectangle((116,4,165,25),fill=3)
+    d.rectangle((119,6,162,22),fill=16)
+    for x in range(121,161,5):d.line((x,7,x,21),fill=17)
+    d.line([(120,16),(127,16),(130,13),(132,18),(135,9),(138,20),
+            (142,13),(146,16),(151,16),(154,12),(157,16),(161,16)],fill=22)
+    for x in (18,156):
+        d.rectangle((x,28,x+14,45),fill=8)
+        d.rectangle((x+1,29,x+12,44),fill=24)
+        d.ellipse((x+3,34,x+11,42),fill=1)
+        d.ellipse((x+6,37,x+8,39),fill=27)
+        d.point((x+7,31),fill=37)
+    d.polygon([(48,37),(125,37),(139,55),(37,55)],fill=33)
+    d.polygon([(49,35),(124,35),(135,51),(40,51)],fill=26)
+    for i in range(6):
+        x=53+i*7
+        d.rectangle((x,37,x+2,39),fill=1)
+        d.point((x+1,37),fill=38 if i%3==0 else 23)
+    d.rectangle((101,37,121,40),fill=17)
+    for x in range(103,120,4):d.line((x,39,x+1,38),fill=22)
+    for i in range(17):
+        x=46+i*5
+        d.rectangle((x,44,x+3,49),fill=30)
+        if i%7 in (0,1,3,4,5):d.rectangle((x+3,43,x+4,46),fill=1)
+    d.line([(134,52),(146,52),(151,49),(173,49)],fill=27)
+    d.rectangle((50,18,73,22),fill=3)
+    for x in range(52,73,4):d.point((x,20),fill=35 if x%3 else 33)
+
+
+
 def main():
     OUTPUT.mkdir(exist_ok=True)
+    project_covers()
     base=background();rng=Random(406)
     drops=[(rng.randrange(WIDTH),rng.randrange(168)) for _ in range(44)]
     frames=[render(base,i,drops) for i in range(FRAMES)]
-    frames[0].save(OUTPUT/"metro.png",optimize=True)
-    frames[0].save(OUTPUT/"metro.gif",save_all=True,append_images=frames[1:],
+    frames[0].save(OUTPUT/"platform.png",optimize=True)
+    frames[0].save(OUTPUT/"platform.gif",save_all=True,append_images=frames[1:],
                    duration=100,loop=0,disposal=1,optimize=True)
 
 if __name__=="__main__":
